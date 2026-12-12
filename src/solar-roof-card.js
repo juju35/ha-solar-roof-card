@@ -342,7 +342,7 @@ class SolarRoofCard extends RcCard {
     .alert svg { flex: none; width: 20px; height: 20px; fill: #c92a2a; }
     .alert b { font-weight: 500; }
     .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-    .xt { all: unset; box-sizing: border-box; min-width: 0; border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px;
+    .xt { all: unset; box-sizing: border-box; min-width: 0; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); }
     .xt[data-id] { cursor: pointer; }
     .xt:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
