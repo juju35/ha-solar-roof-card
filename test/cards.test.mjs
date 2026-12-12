@@ -219,3 +219,50 @@ test("the editor writes only what differs from the defaults", () => {
   form.listeners["value-changed"]({ detail: { value: { type: "custom:solar-roof-card", threshold: 50, show_alerts: true, peak_power: 3840 } } });
   assert.deepEqual(json(out), { type: "custom:solar-roof-card", peak_power: 3840 });
 });
+
+test("the editor sets its schema and labels again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...sr.SR_I18N.fr };
+  for (const k of Object.keys(fr)) sr.SR_I18N.fr[k] = sr.SR_I18N.en[k];
+  try {
+    const ed = new (sr.customElements.get("solar-roof-card-editor"))();
+    const config = { type: "custom:solar-roof-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const form = ed.children[0];
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "threshold" }), sr.SR_I18N.en.ed_threshold);
+    Object.assign(sr.SR_I18N.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.equal(form.computeLabel({ name: "threshold" }), fr.ed_threshold);
+    assert.ok(JSON.stringify(form.schema).includes(JSON.stringify(fr.ed_theme_auto)), "the option labels are translated");
+    // Nothing changed: the form keeps its schema.
+    const kept = form.schema;
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    assert.equal(form.schema, kept);
+  } finally {
+    Object.assign(sr.SR_I18N.fr, fr);
+  }
+});
+
+test("charter: no filled button — the frosted zoom button of the banner kept, tiles with a 10 px radius", () => {
+  for (const tag of ["solar-roof-card", "solar-roof-mini-card"]) {
+    const card = make(tag);
+    const css = card.shadowRoot.innerHTML.match(/<style>([\s\S]*?)<\/style>/)[1];
+    // Every rule that styles a button (outside of hover) leaves its face see-through.
+    for (const [, sel, body] of css.matchAll(/([^{}]*(?:button|\.btn|\.zoom)[^{}]*)\{([^}]*)\}/g)) {
+      if (/:hover/.test(sel)) continue;
+      const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+      if (!bg) continue;
+      // The mini card's zoom button sits on the illustrated banner: its frosted face stays.
+      if (/\.banner/.test(sel) && /^rgba\(255,\s*255,\s*255,\s*\.\d+\)$/.test(bg[1].trim())) continue;
+      assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+    }
+    assert.match(css, /\.tile \{[^}]*border-radius: 10px/);
+    if (tag === "solar-roof-card") assert.match(css, /\.xt \{[^}]*border-radius: 10px/);
+  }
+});
