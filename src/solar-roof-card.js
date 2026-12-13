@@ -422,11 +422,11 @@ class SolarRoofCard extends RcCard {
     .banner.night span.r:hover { background: rgba(10,20,40,.4); }
     .banner .ringb { position: absolute; inset: 0; }
     /* The mini card's strip: one small cell per panel, in its colour. */
-    .banner .strip { display: flex; flex-wrap: wrap; gap: 2px; height: 10px; overflow: hidden; margin-top: 4px; }
-    .banner .strip i { width: 9px; height: 10px; border-radius: 2px; background: var(--sr-l0); }
-    .banner .strip i.l1 { background: var(--sr-l1); } .banner .strip i.l2 { background: var(--sr-l2); }
-    .banner .strip i.l3 { background: var(--sr-l3); } .banner .strip i.l4 { background: var(--sr-l4); }
-    .banner .strip i.low { background: var(--sr-low); box-shadow: inset 0 0 0 1px #c92a2a; } .banner .strip i.silent { background: var(--sr-silent); }
+    :is(.banner, .mini) .strip { display: flex; flex-wrap: wrap; gap: 2px; height: 10px; overflow: hidden; margin-top: 4px; }
+    :is(.banner, .mini) .strip i { width: 9px; height: 10px; border-radius: 2px; background: var(--sr-l0); }
+    .strip i.l1 { background: var(--sr-l1); } .strip i.l2 { background: var(--sr-l2); }
+    .strip i.l3 { background: var(--sr-l3); } .strip i.l4 { background: var(--sr-l4); }
+    .strip i.low { background: var(--sr-low); box-shadow: inset 0 0 0 1px #c92a2a; } .strip i.silent { background: var(--sr-silent); }
   `;
 }
 
@@ -462,8 +462,10 @@ class SolarRoofMiniCard extends rcMini(
   SolarRoofCard,
   "solar-roof-mini-card",
   `
-    .mini > .badge { background: none; }
+    .mini > .badge { position: relative; background: none; }
     .ringb { width: 40px; height: 40px; }
+    .mini > .badge .ringb { position: absolute; inset: 0; pointer-events: none; }
+    .mini .rs > .strip { flex: 1 1 0; min-width: 0; align-self: center; margin: 0 0 0 4px; }
   `,
 ) {
   getCardSize() {
@@ -483,6 +485,12 @@ class SolarRoofMiniCard extends rcMini(
     const L = 2 * Math.PI * 17;
     const ring = `<svg class="ringb" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="color-mix(in srgb, var(--c) 18%, transparent)" stroke-width="4"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--c)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${((L * pct) / 100).toFixed(1)} 999" transform="rotate(-90 20 20)"/></svg>`;
     const c = this._config;
+    // `illustration: false`: the plain mini card, like the full card's plain header, the ring around its badge and the
+    // panels' strip beside the chip.
+    if (c.illustration === false) {
+      this._paintMini({ level: m.state, icon: SR_ICONS[m.state], status: m.none ? "" : status, chips: chips + strip, cls: this._dark() ? " dk" : "", ring });
+      return;
+    }
     this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
       <ha-card class="lvl-${m.state} bn${this._dark() ? " dk" : ""}">${this._banner(m, `<div class="rs">${chips}</div>${strip}`, ring, m.none ? "" : status)}</ha-card>`;
     if (c.navigation_path) rcBindNav(this.shadowRoot.querySelector(".head"), c.navigation_path);

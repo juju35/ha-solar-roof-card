@@ -190,6 +190,25 @@ test("mini card: the ring, the power chip and one strip cell per panel; the zoom
   assert.match(card.shadowRoot.innerHTML, /class="cells"/);
 });
 
+test("mini card: illustration false is plain collapsed and zoomed, true or omitted keeps the banner", async () => {
+  for (const extra of [{}, { illustration: true }]) {
+    const c = await make("solar-roof-mini-card", extra);
+    assert.match(c.shadowRoot.innerHTML, /class="banner/, JSON.stringify(extra));
+  }
+  const card = await make("solar-roof-mini-card", { illustration: false });
+  const html = card.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /class="banner/, "no banner collapsed");
+  assert.match(html, /<div class="mini">/);
+  assert.match(html, /<span class="st" title="2 to check">/);
+  assert.match(html, /<div class="badge" title="2 to check"><svg class="ringb"/, "the ring around the badge");
+  assert.equal((html.match(/<i class="l/g) || []).length, 12, "the strip kept");
+  card._zoomed = true;
+  card._sig = null;
+  card._render();
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="banner/, "no banner zoomed");
+  assert.match(card.shadowRoot.innerHTML, /class="cells"/);
+});
+
 test("the dark theme darkens the cells and the banner", () => {
   const card = make("solar-roof-card", {}, makeHass({ themes: { darkMode: true } }));
   assert.match(card.shadowRoot.innerHTML, /<ha-card class="lvl-alert dk">/);
