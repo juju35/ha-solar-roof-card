@@ -96,6 +96,10 @@ export const srMedian = (vals) => {
   return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
 };
 
+// A panel at or under SR_DEAD_WATTS is dead when its neighbours' median is over SR_DEAD_MEDIAN.
+export const SR_DEAD_WATTS = 1;
+export const SR_DEAD_MEDIAN = 10;
+
 // Each panel's power and state (ok, low or silent), grouped by string, with the totals.
 export const srAssess = (hass, panels, threshold = 50) => {
   const cells = panels.map((p) => {
@@ -131,7 +135,11 @@ export const srAssess = (hass, panels, threshold = 50) => {
     const med = vals.length >= 3 ? srMedian(vals) : group[0].orientation && same.length >= 3 ? srMedian(same) : all;
     for (const c of group) {
       c.ratio = med > 0 && c.w != null ? c.w / med : null;
-      c.state = night || lowSun ? "ok" : c.w == null ? "silent" : med > 30 && c.w < (med * threshold) / 100 ? "low" : "ok";
+      // Low: far below its neighbours once they produce enough to compare (30 W), or dead (~0 W) while they still
+      // produce (10 W) — a winter day keeps the median under 30 W and a failed micro-inverter would pass unnoticed (#22).
+      const weak = med > 30 && c.w < (med * threshold) / 100;
+      const dead = med > SR_DEAD_MEDIAN && c.w <= SR_DEAD_WATTS;
+      c.state = night || lowSun ? "ok" : c.w == null ? "silent" : weak || dead ? "low" : "ok";
     }
   }
   const max = Math.max(0, ...live);

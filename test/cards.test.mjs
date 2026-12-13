@@ -131,6 +131,21 @@ test("assessment: a panel far below its string's median is low, an unavailable o
   assert.ok(sr.srAssess(h, sr.srPanels(h), 75).issues.some((c) => c.label === "P8"));
 });
 
+test("assessment: a dead panel is low while its string still produces, even under 30 W (#22)", () => {
+  const ids = ["sensor.hm_a_ch1_power", "sensor.hm_a_ch2_power", "sensor.hm_a_ch3_power", "sensor.hm_a_ch4_power", "sensor.hm_a_ch5_power", "sensor.hm_a_ch6_power"];
+  const panels = ids.map((entity) => ({ entity, string: "Roof" }));
+  const at = (powers, sun) => {
+    const h = makeHass({ powers: [...powers, 0, 0, 0, 0, 0, 0], sun });
+    return sr.srAssess(h, sr.srPanels(h, panels));
+  };
+  const winter = at([29, 27, 27, 29, 29, 0]);
+  assert.deepEqual(json(winter.issues.map((c) => [c.label, c.state])), [["P6", "low"]], "the panel at 0 W is flagged");
+  assert.equal(at([29, 27, 27, 29, 29, 14]).issues.length, 0, "a weaker panel under 30 W is not flagged");
+  assert.equal(at([8, 7, 9, 8, 8, 0]).issues.length, 0, "in very low light (median 8 W) nothing is flagged");
+  assert.equal(at([0, 0, 0, 0, 0, 0]).issues.length, 0, "all at 0 W: nothing is flagged");
+  assert.equal(at([29, 27, 27, 29, 29, 0], "below_horizon").issues.length, 0, "nothing by night");
+});
+
 test("full card: the banner, the grid by string, the alert and the tiles", () => {
   const card = make("solar-roof-card", { energy: "sensor.solar_energy_today", peak_power: 3840 });
   const m = card._items;
