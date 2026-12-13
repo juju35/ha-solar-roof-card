@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.5 - 2026-12-13
+
+### Fixes
+- A dead panel (0 W) is flagged as low again when its string still produces but stays under 30 W — a winter day, a failed micro-inverter at 0 W passed for "All good". It is flagged once the string's median is over 10 W; under that (very low light) and by night nothing is flagged, as before (#22).
+
 ## 1.1.4 - 2026-12-13
 
 ### Fixes
