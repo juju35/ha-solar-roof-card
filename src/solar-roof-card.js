@@ -9,47 +9,62 @@ const SR_ICONS = { ok: "mdi:solar-panel-large", alert: "mdi:solar-panel-large", 
 const SR_LOOP = 3;
 
 // ── Banner ───────────────────────────────────────────────────────────────────
-// The illustrated header's scene: 200 × 80, drawn to the banner's right edge. Hills and a house whose roof carries ten
-// panels; the panels to check are red (as many tenths as there are panels to check, at least one). While the panels
-// produce, the sun's rays turn and a glint sweeps over them. The picture's night (`night`: the dark theme) darkens the
-// sky, the hills and the house; the real night (`moon`: the sun set) puts the moon in place of the sun.
-const srScene = ({ night, moon, bad, producing, animate, uid }) => {
-  const hill = night ? "#24384f" : "#a8d58f";
-  const wall = night ? "#3a4656" : "#f3e3c8";
-  const roof = night ? "#5b3b30" : "#c8643a";
-  const cell = night ? "#14243f" : "#24489c";
-  const check = night ? "#7a3338" : "#e0777d";
-  const pos = [
-    [96, 36],
-    [109, 36],
-    [122, 36],
-    [135, 36],
-    [148, 36],
-    [102, 45],
-    [115, 45],
-    [128, 45],
-    [141, 45],
-    [154, 45],
-  ];
+// The illustrated header's scene: a tiled roof seen up close with its ten panels, 230 × 80 (x 200 to 430), drawn from the
+// banner's right edge and fading in after the text. The panels to check are red (as many tenths as there are panels to
+// check, at least one). While the panels produce, the sun's rays turn, a glint sweeps over them and sparkles twinkle. The
+// picture's night (`night`: the dark theme) darkens the sky, the roof and the panels; the real night (`moon`: the sun set)
+// puts the moon in place of the sun. No ids, so that two cards on a page never share one.
+const srScene = ({ night, moon, bad, producing, animate }) => {
+  const k = (day, dark) => (night ? dark : day);
+  const loop = animate && producing;
   // The panels to check: from the middle of the lower row, so that one alone shows at a glance.
   const order = [7, 6, 8, 2, 5, 9, 1, 3, 0, 4];
   const flagged = new Set(order.slice(0, bad));
-  const panels = pos.map(([x, y], i) => `<rect x="${x}" y="${y}" width="12" height="8" fill="${flagged.has(i) ? check : cell}" stroke="${night ? "#2c4a78" : "#8fb0ff"}" stroke-width=".5"/>`).join("");
-  const sweep = animate && producing ? `<animateTransform attributeName="transform" type="translate" from="-30 0" to="110 0" dur="${SR_LOOP}s" repeatCount="indefinite"/>` : "";
-  const glint = producing ? `<g clip-path="url(#rf${uid})"><rect x="90" y="30" width="10" height="26" fill="#fff" opacity=".35" transform="skewX(-20)">${sweep}</rect></g>` : "";
-  const sun = "#f5b400";
-  const rays = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<path d="M52 7v-3" transform="rotate(${k * 45} 52 18)"/>`).join("");
-  const spin = animate && producing ? `<animateTransform attributeName="transform" type="rotate" from="0 52 18" to="45 52 18" dur="${SR_LOOP}s" repeatCount="indefinite"/>` : "";
+  const line = k("#cfe0ff", "#5b7fc0");
+  const panels = Array.from({ length: 10 }, (_, i) => {
+    const col = i % 5;
+    const x = (i < 5 ? 304 : 291) + col * 24;
+    const y = i < 5 ? 22 : 44;
+    const shape = `M${x} ${y}h22l-12 20h-22Z`;
+    if (flagged.has(i))
+      return `<path class="check" d="${shape}" fill="${k("#ef4b55", "#d8434d")}" stroke="#ffd0d2" stroke-width="1.1"/><text x="${x + 5}" y="${y + 14}" text-anchor="middle" font-size="12" font-weight="700" font-family="Roboto, Arial, sans-serif" fill="#fff">!</text>`;
+    const glint = loop ? `<path d="${shape}" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;.45;0;0" keyTimes="0;.12;.3;1" dur="${SR_LOOP}s" begin="${(-SR_LOOP + col * 0.25 + (i < 5 ? 0.12 : 0)).toFixed(2)}s" repeatCount="indefinite"/></path>` : "";
+    return `<path d="${shape}" fill="${k("#1f5cc4", "#16387a")}" stroke="${line}" stroke-width="1.1"/><path d="M${x + 11} ${y}l-12 20M${x - 6} ${y + 10}h22" stroke="${line}" stroke-width=".6"/>${glint}`;
+  }).join("");
+  const sparkles = producing
+    ? [[318, 30, 0.8], [392, 24, 0.9], [372, 56, 0.7]]
+        .map(([x, y, z], i) => `<path transform="translate(${x} ${y}) scale(${z})" d="M0 -5q.8 4.2 5 5q-4.2 .8 -5 5q-.8 -4.2 -5 -5q4.2 -.8 5 -5" fill="#ffd257">${loop ? `<animate attributeName="opacity" values="1;.1;1" dur="${SR_LOOP}s" begin="-${i}s" repeatCount="indefinite"/>` : ""}</path>`)
+        .join("")
+    : "";
+  const spin = loop ? `<animateTransform attributeName="transform" type="rotate" from="0 222 16" to="45 222 16" dur="${SR_LOOP}s" repeatCount="indefinite"/>` : "";
+  const rays = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path d="M222 5v-3.5" transform="rotate(${i * 45} 222 16)"/>`).join("");
   const sky = moon
-    ? `<circle cx="52" cy="18" r="7" fill="${night ? "#e8edf5" : "#f4f1e4"}"/><circle cx="55.5" cy="15.5" r="6" fill="${night ? "#1c3050" : "#cbe5f7"}"/>`
-    : `<circle cx="52" cy="18" r="7" fill="${sun}"/><g stroke="${sun}" stroke-width="1.6" stroke-linecap="round">${rays}${spin}</g>`;
-  return `<defs><clipPath id="rf${uid}">${pos.map(([x, y]) => `<rect x="${x}" y="${y}" width="12" height="8"/>`).join("")}</clipPath></defs>
-    ${sky}<path d="M150 20c0-5 4-8 9-8 3 0 6 2 7 5 4 0 7 3 7 6h-23z" fill="#fff" opacity="${night ? 0.15 : 0.9}"/>
-    <path d="M30 80 Q100 56 200 64 V80Z" fill="${hill}"/>
-    <rect x="92" y="56" width="92" height="24" fill="${wall}"/>
-    <path d="M80 58 L104 30 L176 30 L196 58Z" fill="${roof}"/>
-    ${panels}${glint}
-    <rect x="104" y="64" width="10" height="16" fill="${night ? "#2a2f38" : "#8a5a3b"}"/><rect x="132" y="64" width="16" height="10" fill="${moon ? "#f5d27a" : "#9cc4ea"}"/><rect x="160" y="64" width="16" height="10" fill="${moon ? "#f5d27a" : "#9cc4ea"}"/>`;
+    ? `<circle cx="222" cy="16" r="19.5" fill="${k("#7f9cc8", "#dfe8ff")}" opacity="${k(".32", ".14")}"/><circle cx="222" cy="16" r="6.5" fill="${k("#fffbe8", "#f1ecd2")}"/><g fill="#d6cfae" opacity=".8"><circle cx="220" cy="14.5" r="1.5"/><circle cx="224.2" cy="18.4" r="1.9"/></g>`
+    : `<circle cx="222" cy="16" r="19.5" fill="#ffdf70" opacity=".28"/><circle cx="222" cy="16" r="7.5" fill="#ffb400"/><g stroke="#ffb400" stroke-width="1.8" stroke-linecap="round">${rays}${spin}</g>`;
+  const stars = night ? [[208, 40], [236, 34], [250, 8], [276, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".8" fill="#fff" opacity=".8"/>`).join("") : "";
+  // The rows of tiles, following the slope.
+  const tiles = [18, 24, 30, 36, 42, 48, 54, 60, 66].map((y) => `M${(282 - (38 * (y - 12)) / 62).toFixed(1)} ${y}H430`).join("");
+  return `${stars}${sky}<g transform="translate(258 24) scale(0.6)"><g fill="${k("#e7f0f9", "#485c7e")}"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g><path d="M-15 -6a9 9 0 0 1 9 -7M-1 -17a11 11 0 0 1 9 -2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="${k("1", "0.22")}"/><path d="M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6" stroke="${k("#b7cfe6", "#2c3c5b")}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".75"/></g><rect x="262" y="70" width="168" height="10" fill="${k("#f1e5d2", "#424d61")}"/>
+    <path d="M282 12H430V74H244Z" fill="${k("#c9633c", "#6b3629")}"/><path d="${tiles}" stroke="${k("#8f3a1c", "#3d1c14")}" stroke-width="1" opacity=".35"/>
+    <rect x="300" y="4" width="14" height="18" fill="${k("#c96f4b", "#6b4a45")}"/><rect x="297" y="2" width="20" height="4" fill="${k("#8b98a8", "#59616c")}" rx="1"/><path d="M282 12H430" stroke="${k("#e58a63", "#8c4c3a")}" stroke-width="2"/><rect x="242" y="73" width="188" height="4" fill="${k("#fff", "#4a5568")}"/>
+    ${panels}${sparkles}`;
+};
+
+// The picture fades in right of the header's text, whatever its length and the card's width: --sf0 and --sf1 are where
+// the fade starts and ends in the picture. `limit`: the share of the picture the text may cover at most.
+const fitScene = (root, text, limit) => {
+  const banner = root?.querySelector?.(".banner");
+  const box = banner?.querySelector?.(".room")?.getBoundingClientRect?.();
+  if (!box?.width || !banner.style?.setProperty) return;
+  let end = 0;
+  for (const n of banner.querySelectorAll(text)) {
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    end = Math.max(end, Math.min(n.getBoundingClientRect().right, range.getBoundingClientRect().right));
+  }
+  const from = Math.round(Math.min(Math.max(end - box.left - 4, 0), box.width * limit));
+  banner.style.setProperty("--sf0", `${from}px`);
+  banner.style.setProperty("--sf1", `${from + Math.round(box.width * 0.15)}px`);
 };
 
 // The status pill's place, decided by measurement after each render and each new width (the same rule on every
@@ -202,25 +217,19 @@ class SolarRoofCard extends RcCard {
     }
   }
 
-  // Unique per card: the SVG ids of several cards on one page never clash.
-  _id() {
-    this._uid ||= Math.random().toString(36).slice(2, 8);
-    return this._uid;
-  }
-
   _status(m) {
     return m.state === "alert" ? this._t("st_alert", { n: m.issues.length }) : this._t(`st_${m.state}`);
   }
 
   // The illustrated header: the badge (the state's icon, in the state's colour), the title and `sub` on the sky at
-  // the left, the house and its panels at the right, a 10 px grass strip edge to edge. `ring`: the mini card's share
+  // the left, the roof and its panels at the right, a 10 px grass strip edge to edge. `ring`: the mini card's share
   // of panels in line, around the badge.
   _banner(m, sub, ring = "", pill = "") {
     const c = this._config;
     const nav = c.navigation_path;
     const night = this._night();
     const bad = m.issues?.length ? Math.max(1, Math.round((m.issues.length / m.count) * 10)) : 0;
-    const scene = srScene({ night, moon: m.state === "night", bad, producing: m.state === "ok" || m.state === "alert", animate: this._animate(), uid: this._id() });
+    const scene = srScene({ night, moon: m.state === "night", bad, producing: m.state === "ok" || m.state === "alert", animate: this._animate() });
     const chip = pill ? `<span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
     return `
       <div class="banner${night ? " night" : ""}">
@@ -228,7 +237,7 @@ class SolarRoofCard extends RcCard {
           <div class="badge">${ring}<ha-icon icon="${SR_ICONS[m.state]}"></ha-icon></div>
           <div class="tt"><div class="trow"><div class="title">${rcEsc(m.name)}</div>${chip}</div>${sub}</div>
         </div>
-        <svg class="room" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${scene}</svg>
+        <svg class="room" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${scene}</svg>
         <div class="ground"></div>
       </div>`;
   }
@@ -239,6 +248,7 @@ class SolarRoofCard extends RcCard {
       const banner = row.closest(".banner");
       srPlacePill(banner || row.closest(".head"), row, banner?.querySelector(".ground"));
     }
+    fitScene(this.shadowRoot, ".head :is(.title, .subt, .bpill, .r, .strip i)", 0.55);
   }
 
   // One cell per panel: its label and power, coloured by its share of the strongest panel; low: pale red ringed in red,
@@ -357,9 +367,9 @@ class SolarRoofCard extends RcCard {
     /* Illustrated header (banner): 90 px, edge to edge, the title on the sky, the house and its roof of panels at the right,
        a 10 px grass strip at the bottom. The badge's icon is in the state's colour, grey when idle, by day and night. */
     .banner { position: relative; display: flex; height: 90px; margin: -12px -12px 0; overflow: hidden;
-              background: linear-gradient(180deg, #d6ecfb 0%, #bfe0f6 100%);
+              background: linear-gradient(#e3f2fd, #9fd0f5);
               --bt: #0d2a45; --bs: #3b5b78; --ic: color-mix(in srgb, var(--c) 85%, #10283f); --sw: min(200px, 56%); }
-    .banner.night { background: linear-gradient(180deg, #142339 0%, #1d3150 100%); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
+    .banner.night { background: linear-gradient(#14233f, #294468); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
     .lvl-night .banner, .lvl-none .banner { --ic: #6b7680; }
     .lvl-night .banner.night, .lvl-none .banner.night { --ic: #a7b0b8; }
     .banner .head { position: relative; z-index: 1; flex: 1; min-width: 0; height: 80px; box-sizing: border-box;
@@ -369,9 +379,12 @@ class SolarRoofCard extends RcCard {
     .banner.night .badge { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
     .banner .title { color: var(--bt); }
     .banner .subt { color: var(--bs); font-size: 13px; }
-    .banner .room { position: absolute; right: 0; bottom: 10px; width: var(--sw); height: calc(80px * var(--sk, 1)); }
-    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(90deg, #5aa83c 0 22px, #6fbe4e 22px 44px); }
-    .banner.night .ground { background: repeating-linear-gradient(90deg, #1f3a2a 0 22px, #25442f 22px 44px); }
+    /* --sw is the width the text leaves the picture, which fades in after it; --sk its scale. */
+    .banner .room { position: absolute; right: 0; bottom: 10px; width: calc(230px * var(--sk, 1)); height: calc(80px * var(--sk, 1)); overflow: hidden;
+                    -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px), #000 calc(100% - var(--sf2, 0px)), transparent); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px), #000 calc(100% - var(--sf2, 0px)), transparent); }
+    .banner:has(.zoom) .room { right: 26px; --sf2: 14px; }
+    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(90deg, #6fbf4b 0 22px, #5fb03e 22px 44px); }
+    .banner.night .ground { background: repeating-linear-gradient(90deg, #2a5f3d 0 22px, #245433 22px 44px); }
     /* The mini card's expand / collapse button: 24 px, frosted, 5 px from the banner's top right corner. */
     .banner .zoom { position: absolute; z-index: 2; top: 5px; right: 5px; width: 24px; height: 24px; margin: 0; color: #33506b;
                     background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); backdrop-filter: blur(4px); }
@@ -409,10 +422,10 @@ class SolarRoofCard extends RcCard {
     /* The mini card: the banner alone, its readings as chips on the sky. */
     ha-card.bn { padding: 0; }
     ha-card.bn > .banner { margin: 0; --sw: min(200px, 46%); }
-    /* Narrower cards: the scene is drawn smaller (75 %, 62 %, then 50 % of its height, its left part cropped). */
-    @container (max-width: 420px) { .banner, ha-card.bn > .banner { --sw: 150px; --sk: .75; } }
-    @container (max-width: 340px) { .banner, ha-card.bn > .banner { --sw: 112px; --sk: .62; } }
-    @container (max-width: 260px) { .banner, ha-card.bn > .banner { --sw: 70px; --sk: .5; } }
+    /* Narrower cards: the scene is drawn smaller (75 %, then 55 % of its height). */
+    @container (max-width: 420px) { .banner, ha-card.bn > .banner { --sw: 150px; } }
+    @container (max-width: 340px) { .banner, ha-card.bn > .banner { --sw: 112px; --sk: .75; } }
+    @container (max-width: 260px) { .banner, ha-card.bn > .banner { --sw: 70px; --sk: .55; } }
     /* The chips that do not fit wrap to a second line, hidden: never a chip cut to "R…". */
     .banner .rs { display: flex; flex-wrap: wrap; gap: 4px; height: 20px; margin: 3px 0 0 -2px; min-width: 0; overflow: hidden; }
     .banner .r { flex: none; line-height: 20px; padding: 0 7px; color: var(--bt); background: rgba(255,255,255,.62); }
