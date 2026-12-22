@@ -41,7 +41,7 @@ A Lovelace card for **your solar panels, panel by panel**: each micro-inverter, 
 - **Three tiles**: the power now (with the peak power, `peak_power`), today's energy (`energy`, else the number of panels) and the panels to check
 - **Any number of panels**: the cells wrap; no layout to draw
 - **By night** nothing is flagged: micro-inverters that go to sleep are not silent panels; nor at sunrise and sunset, while the sun is under 10°
-- **Illustrated header**: a house whose roof carries ten panels, the panels to check in red, in proportion; while the panels produce, the sun's rays turn and a glint sweeps over them; the moon by night, the dark theme darkens the picture
+- **Illustrated header**: a tiled roof seen up close with its ten panels, the panels to check in red, in proportion; while the panels produce, the sun's rays turn, a glint sweeps over them and sparkles twinkle; the moon by night, the dark theme darkens the picture
 - **Mini card**: the share of panels in line as a ring around the badge, the state, the power now and one small cell per panel; its zoom button opens the full card in place
 - **Tap a cell** (or a tile) to open its sensor's history
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency

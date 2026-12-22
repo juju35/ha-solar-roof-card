@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 - 2026-12-22
+
+### Features
+- The illustrated header is redrawn as a tiled roof seen up close, day and night: the ten panels are large, the ones to check in red with an exclamation mark.
+- While the panels produce, the sun's rays turn, a glint sweeps over them and sparkles twinkle; the moon takes the sun's place once it has set.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.1.5 - 2026-12-13
 
 ### Fixes
