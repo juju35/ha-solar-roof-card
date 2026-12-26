@@ -504,8 +504,7 @@ class SolarRoofMiniCard extends rcMini(
       this._paintMini({ level: m.state, icon: SR_ICONS[m.state], status: m.none ? "" : status, chips: chips + strip, cls: this._dark() ? " dk" : "", ring });
       return;
     }
-    this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-      <ha-card class="lvl-${m.state} bn${this._dark() ? " dk" : ""}">${this._banner(m, `<div class="rs">${chips}</div>${strip}`, ring, m.none ? "" : status)}</ha-card>`;
+    this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, `<div class="rs">${chips}</div>${strip}`, ring, m.none ? "" : status));
     if (c.navigation_path) rcBindNav(this.shadowRoot.querySelector(".head"), c.navigation_path);
     this._fitPill();
   }
