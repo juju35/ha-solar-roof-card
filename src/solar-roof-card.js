@@ -307,13 +307,11 @@ class SolarRoofCard extends RcCard {
           </div>`;
     const dk = this._dark() ? " dk" : "";
     if (m.none) {
-      this._paint("none", `${head}<div class="box empty">${rcEsc(this._t("no_panels"))}</div>`, "", dk);
-      this._fitPill();
+      if (this._paint("none", `${head}<div class="box empty">${rcEsc(this._t("no_panels"))}</div>`, "", dk)) this._fitPill();
       return;
     }
     const night = m.state === "night" && c.show_alerts !== false ? `<div class="box calm">${rcEsc(this._t("night_msg"))}</div>` : "";
-    this._paint(m.state, head + this._grid(m) + this._alerts(m) + night + this._tileRow(m), "", dk);
-    this._fitPill();
+    if (this._paint(m.state, head + this._grid(m) + this._alerts(m) + night + this._tileRow(m), "", dk)) this._fitPill();
   }
 
   _bindAfter(root) {
@@ -504,7 +502,7 @@ class SolarRoofMiniCard extends rcMini(
       this._paintMini({ level: m.state, icon: SR_ICONS[m.state], status: m.none ? "" : status, chips: chips + strip, cls: this._dark() ? " dk" : "", ring });
       return;
     }
-    this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, `<div class="rs">${chips}</div>${strip}`, ring, m.none ? "" : status));
+    if (!this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, `<div class="rs">${chips}</div>${strip}`, ring, m.none ? "" : status))) return;
     if (c.navigation_path) rcBindNav(this.shadowRoot.querySelector(".head"), c.navigation_path);
     this._fitPill();
   }
