@@ -326,7 +326,7 @@ class SolarRoofCard extends RcCard {
   }
 
   _bindAfter(root) {
-    for (const b of root.querySelectorAll(".pc[data-id], .xt[data-id]") || []) b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
+    for (const b of root.querySelectorAll(".pc[data-id], .xt[data-id]") || []) rcOn(b, "click", () => rcMoreInfo(this, b.dataset.id));
   }
 
   static styles = `
