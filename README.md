@@ -150,7 +150,7 @@ type: custom:solar-roof-mini-card
 | `show_tiles` | boolean | `true` | The three tiles |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
 | `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
-| `animations` | boolean | `true` | Both: the sun's rays and the glint over the panels |
+| `animations` | boolean | `true` | Both: the sun's rays and the glint over the panels. `false` stops everything that moves in this card, its transitions too |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
 
